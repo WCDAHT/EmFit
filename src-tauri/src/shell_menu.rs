@@ -35,6 +35,8 @@ pub enum MenuAction {
     None,
     /// Zoom the treemap into this node.
     ZoomIn,
+    /// Open Explorer in that folder or enclosing if it is a file
+    OpenExplorer,
 }
 
 /// Show the shell context menu for an absolute path at the cursor, owned by
@@ -101,6 +103,7 @@ mod windows_impl {
     const ID_SHELL_LAST: u32 = 0x6FFF;
     const ID_COPY_PATH: u32 = 0x7001;
     const ID_ZOOM_IN: u32 = 0x7002;
+    const ID_EXPLORER_IN: u32 = 0x7003;
 
     /// Arbitrary-but-fixed id for our transient window subclass.
     const SUBCLASS_ID: usize = 0x454D46; // "EMF"
@@ -225,6 +228,12 @@ mod windows_impl {
                         w!("Zoom in to parent")
                     },
                 )?;
+                AppendMenuW(
+                    hmenu,
+                    MF_STRING,
+                    ID_EXPLORER_IN as usize,
+                    w!("Reveal in File Explorer"),
+                )?;
             }
 
             let mut pt = POINT::default();
@@ -252,6 +261,7 @@ mod windows_impl {
                 // App-state actions are the caller's to apply - this module
                 // knows menus, not views.
                 ID_ZOOM_IN => return Ok(super::MenuAction::ZoomIn),
+                ID_EXPLORER_IN => return Ok(super::MenuAction::OpenExplorer),
                 id @ ID_SHELL_FIRST..=ID_SHELL_LAST => {
                     let info = CMINVOKECOMMANDINFO {
                         cbSize: std::mem::size_of::<CMINVOKECOMMANDINFO>() as u32,

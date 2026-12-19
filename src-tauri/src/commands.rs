@@ -1266,6 +1266,16 @@ pub fn show_context_menu(
             let action = crate::shell_menu::show_at(hwnd, &path, is_dir);
             if action == crate::shell_menu::MenuAction::ZoomIn {
                 let _ = app.emit("menu:zoom", crate::dto::MenuZoomDto { vol, id: zoom_id });
+            } else if action == crate::shell_menu::MenuAction::OpenExplorer {
+                // A folder opens as itself; a file opens its folder with the file selected.
+                let opened = if is_dir {
+                    app.opener().open_path(path.clone(), None::<&str>)
+                } else {
+                    app.opener().reveal_item_in_dir(&path)
+                };
+                if let Err(e) = opened {
+                    tracing::warn!(path = %path, error = %e, "could not open Explorer");
+                }
             }
         });
     }
